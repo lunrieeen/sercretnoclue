@@ -1,1 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600&family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#30201d;--wood2:#56352d;--red:#681e25;--red2:#8c3035;--silver:#c5c5c1;--gold:#bd9656;--ink:#35251e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f2e8d8;background:radial-gradient(ellipse at 50% 0%,#775348 0,#382923 42%,#171312 100%);font-family:"Cormorant Garamond",serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:repeating-linear-gradient(90deg,transparent 0 3px,rgba(0,0,0,.22) 4px,transparent 7px),repeating-linear-gradient(0deg,transparent 0 80px,rgba(255,255,255,.04) 81px,transparent 84px)}
+main{width:min(1100px,94vw);margin:auto;padding:22px 0 70px}
+h1{font-weight:500;letter-spacing:.12em;text-align:center;font-size:clamp(1.1rem,2.3vw,1.55rem);margin:8px 0 18px;color:#e9d8c1}
+.player{width:min(390px,95%);margin:0 auto 25px;padding:10px 15px;display:flex;align-items:center;gap:13px;background:linear-gradient(145deg,#211c1c,#49332e);border:1px solid #9d866d;border-radius:7px;box-shadow:0 8px 22px #100b0a}
+.disc{width:42px;height:42px;flex:none;border-radius:50%;background:repeating-radial-gradient(circle,#171719 0 3px,#454348 4px 5px,#171719 6px 8px);border:2px solid #a7a3a0;position:relative}
+.disc:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#b8a58a;inset:14px}
+.disc.spinning{animation:spin 2.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.player-info{flex:1;min-width:0}.song{font-size:15px;letter-spacing:.05em}.sub{font:10px "DM Mono",monospace;color:#c1ad9a;margin-top:2px}
+.volume{display:flex;align-items:center;gap:7px;font:10px "DM Mono",monospace;color:#d5c6b6}.volume input{width:75px;accent-color:#bda17c}
+#playMusic{border:1px solid #b9a18a;background:#6e3032;color:#fff1dc;padding:7px 11px;border-radius:3px;font:10px "DM Mono",monospace;cursor:pointer}
+#ytPlayer{position:absolute;width:1px;height:1px;left:-9999px;top:-9999px}
+.drawer{position:relative;min-height:610px;padding:55px 20px 40px;border:13px solid #211715;border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.04),transparent 35%),repeating-linear-gradient(90deg,#68483b 0 6px,#5b3c32 7px 13px,#704d3e 14px 21px);box-shadow:inset 0 0 0 3px #a17a5d,inset 0 20px 35px #211512,0 25px 55px #100b0a}
+.drawer:before{content:"";position:absolute;top:14px;left:50%;transform:translateX(-50%);width:150px;height:9px;border-radius:10px;background:linear-gradient(#d4b88d,#674832);box-shadow:0 2px 5px #21130f}
+.box-wrap{display:flex;justify-content:center;perspective:1000px;margin:15px auto 0}
+.vanity{width:min(430px,86vw);height:295px;position:relative;cursor:pointer;filter:drop-shadow(0 22px 18px rgba(0,0,0,.5));transition:transform .35s}
+.vanity:hover{transform:translateY(-7px)}
+.box-base{position:absolute;left:0;right:0;bottom:0;height:230px;border:5px solid #40181d;border-radius:15px 15px 22px 22px;background:linear-gradient(115deg,#4b171d,#8a3035 28%,#5b1b23 65%,#3d151a);box-shadow:inset 0 0 0 2px #b56b67,inset 0 -18px 25px rgba(0,0,0,.32)}
+.box-base:before{content:"";position:absolute;inset:12px;border:1px solid rgba(222,166,148,.48);border-radius:8px}
+.box-lid{position:absolute;left:0;right:0;top:0;height:190px;border:5px solid #42191e;border-radius:18px 18px 10px 10px;background:linear-gradient(145deg,#9b4143,#651e27 42%,#3f171d 100%);box-shadow:inset 0 0 0 2px #b76f6b,inset 0 0 22px rgba(0,0,0,.35);transform-origin:bottom;transition:transform 1s cubic-bezier(.2,.75,.2,1);z-index:2}
+.box-lid:before{content:"";position:absolute;inset:12px;border:1px solid rgba(230,185,166,.5);border-radius:10px}
+.box-lid:after{content:"✧  ✦  ✧";position:absolute;top:43px;left:0;right:0;text-align:center;color:rgba(236,198,180,.65);font-size:24px;letter-spacing:14px}
+.lock{position:absolute;z-index:4;left:50%;top:160px;transform:translateX(-50%);width:66px;height:77px;border:3px solid #777775;border-radius:7px;background:linear-gradient(110deg,#eeeeea,#898986 38%,#deded9 62%,#777775);box-shadow:0 3px 8px #1d0e10,inset 0 0 0 2px #f2eee5;display:grid;place-items:center;color:#4c4140;font-size:27px}
+.lock:after{content:"";position:absolute;inset:6px;border:1px solid #666;border-radius:3px}
+.lock span{z-index:1;text-shadow:0 1px #fff}
+.try{position:absolute;z-index:5;bottom:-32px;left:0;right:0;text-align:center;font:11px "DM Mono",monospace;letter-spacing:.17em;color:#f1d8bd;opacity:0;transition:.25s}
+.vanity:hover .try{opacity:1}
+.hintline{text-align:center;color:#e4c9ae;font:10px "DM Mono",monospace;letter-spacing:.12em;margin-top:42px}
+.panel{display:none;max-width:420px;margin:25px auto 0;padding:22px;background:linear-gradient(145deg,#252326,#484044);border:1px solid #b6aaa0;border-radius:8px;box-shadow:0 15px 35px #160e0d;text-align:center}
+.panel.show{display:block;animation:rise .5s ease}@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.panel h2{margin:0 0 8px;font-weight:500;letter-spacing:.1em}.panel p{color:#d9cabb}
+.pin-display{font:22px "DM Mono",monospace;letter-spacing:.18em;color:#eee3d4;padding:12px 10px;border:1px solid #91847d;background:#181719;margin:14px auto;width:210px;min-height:52px;white-space:nowrap;overflow:hidden;text-align:center}
+.keypad{display:grid;grid-template-columns:repeat(3,58px);justify-content:center;gap:8px;margin:12px auto}
+.keypad button,.small-btn{background:linear-gradient(#d6d1c9,#85817e);border:1px solid #f0e9dc;color:#282323;border-radius:5px;padding:10px;font:14px "DM Mono",monospace;cursor:pointer;box-shadow:0 3px 0 #55504f}
+.keypad button:active,.small-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #555}
+#pinMessage{min-height:25px;color:#f1c8bd;font-size:16px}
+.letter-stage{display:none;max-width:800px;margin:40px auto 0;position:relative;min-height:260px;text-align:center}
+.letter-stage.show{display:block;animation:rise .7s ease}
+.envelope{margin:0 auto;width:min(440px,90vw);height:230px;position:relative;background:linear-gradient(140deg,#111e38,#182c50 60%,#0c1730);border:1px solid #8e9bb1;box-shadow:0 18px 28px #160e0d;overflow:hidden}
+.envelope:before{content:"✦   ·     ✧       ·   ✦      ·       ✧";position:absolute;inset:25px;color:#9eacc7;letter-spacing:12px;line-height:3;font-size:14px}
+.envelope:after{content:"";position:absolute;left:0;right:0;bottom:-1px;margin:auto;width:0;height:0;border-left:220px solid transparent;border-right:220px solid transparent;border-bottom:150px solid #263b60;filter:drop-shadow(0 -1px 0 #8999b3)}
+.seal{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#e1bc79,#9b6a31 60%,#633f23);border:3px solid #d7b77b;box-shadow:0 4px 8px #0b1020;color:#f4dca7;font-size:30px}
+.envelope-caption{font:10px "DM Mono",monospace;letter-spacing:.16em;margin:14px 0;color:#ead9c7}
+.open-letter{background:#8d6c4e;color:#fff0d8;border:1px solid #d5b78f;padding:10px 17px;font:11px "DM Mono",monospace;cursor:pointer}
+.letter{display:none;position:relative;margin:30px auto 0;width:min(760px,96%);padding:clamp(25px,5vw,55px);text-align:left;color:var(--ink);background:radial-gradient(ellipse at 10% 8%,rgba(255,255,255,.55),transparent 40%),radial-gradient(ellipse at 90% 90%,rgba(121,79,44,.12),transparent 45%),linear-gradient(135deg,#e8d6b4,#d5bd96 48%,#e9d8b8);box-shadow:0 20px 50px #130d0b;border:1px solid #b39a75;transform:rotate(-.3deg)}
+.letter.show{display:block;animation:paperIn .7s ease}@keyframes paperIn{from{opacity:0;transform:translateY(25px) rotate(-1deg)}to{opacity:1;transform:rotate(-.3deg)}}
+.letter:before{content:"";position:absolute;inset:12px;border:1px solid rgba(111,76,45,.24);pointer-events:none}
+.letter-content{font-family:"Crimson Pro",serif;font-size:clamp(17px,2.1vw,20px);line-height:1.55;white-space:pre-line;position:relative;z-index:1}
+.salutation{font-size:25px;font-weight:600;margin-bottom:18px}
+.seal {cursor: pointer;border: none;}
+.signature{font-size:22px;font-style:italic;margin-top:25px}
+.dried{position:absolute;color:#796c45;opacity:.75;font-size:28px;pointer-events:none}
+.dried.one{top:22px;right:25px;transform:rotate(25deg)}.dried.two{bottom:200px;left:15px;transform:rotate(-25deg);font-size:23px}
+.polaroid{width:min(290px,85vw);margin:42px auto 0;padding:13px 13px 42px;background:#f4eee1;box-shadow:0 9px 24px rgba(47,29,17,.35);transform:rotate(2deg);position:relative;z-index:1;cursor:zoom-in}
+.photo-cover{height:260px;background:linear-gradient(145deg,#4c5260,#252c3a);display:grid;place-items:center;color:#f5e8d2;font:10px "DM Mono",monospace;letter-spacing:.12em;cursor:pointer;position:relative;overflow:hidden}
+.photo-cover:after{content:"✦  ✧  ☾  ✧  ✦";position:absolute;font-size:18px;letter-spacing:7px;opacity:.75}
+.photo-cover span{z-index:1;background:rgba(15,19,29,.75);padding:8px}
+.photo-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.photo-cover.revealed img{display:block}.photo-cover.revealed:after,.photo-cover.revealed span{display:none}
+.photo-preview{display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,9,12,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:24px}
+.photo-preview.show{display:flex;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.preview-inner{position:relative;max-width:min(92vw,850px);max-height:90vh;padding:12px;background:#f4eee1;box-shadow:0 20px 70px #000;transform:rotate(-1deg)}
+.preview-inner img{display:block;max-width:calc(92vw - 48px);max-height:calc(90vh - 70px);width:auto;height:auto;object-fit:contain}
+.preview-close{position:absolute;right:-14px;top:-14px;width:38px;height:38px;border:1px solid #e8d9c4;border-radius:50%;background:#6e3032;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 12px #000}
+.photo-caption{text-align:center;color:#5a4736;font:16px "Crimson Pro",serif;margin-top:8px}
+footer{text-align:center;margin:24px 0 0;color:#bca995;font:10px "DM Mono",monospace;letter-spacing:.12em}
+@media(max-width:520px){.drawer{padding:38px 8px 30px;min-height:550px;border-width:8px}.vanity{height:260px}.box-base{height:205px}.box-lid{height:170px}.lock{top:142px}.volume{gap:3px}.volume input{width:55px}.player{gap:8px;padding:9px}.song{font-size:13px}.letter{padding:28px 23px}.dried.two{left:4px}}
+</style>
+</head>
+<body>
+<main>
+  <h1></h1>
+  <section class="player" aria-label="Mini music player">
+    <div class="disc" id="disc"></div>
+    <div class="player-info"><div class="song">♡</div><div class="sub">LITTLE RECORD PLAYER</div></div>
+    <label class="volume">VOL <input id="volume" type="range" min="0" max="100" value="35"></label>
+    <button id="playMusic">PLAY</button>
+  </section>
+  <div id="ytPlayer"></div>
+  <section class="drawer">
+    <div class="box-wrap">
+      <div class="vanity" id="vanity" role="button" tabindex="0" aria-label="Try to unlock the vanity box">
+        <div class="box-base"></div><div class="box-lid" id="boxLid"></div>
+        <div class="lock"><span>✧</span></div>
+        <div class="try">TRY TO UNLOCK</div>
+      </div>
+    </div>
+    <div class="hintline">♡</div>
+    <section class="panel" id="pinPanel">
+      <h2>LOCK</h2>
+      <p>Enter the four-digit code to open it.</p>
+      <div class="pin-display" id="pinDisplay">・・・・</div>
+      <div class="keypad" id="keypad">
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+        <button data-key="clear">⌫</button><button data-key="0">0</button><button data-key="enter">↵</button>
+      </div>
+      <div id="pinMessage"></div>
+    </section>
+    <section class="letter-stage" id="letterStage">
+    <div class="envelope">
+    <button class="seal" id="openLetter" type="button">☾</button>
+    </div>
 
+    <div class="envelope-caption">CLICK THE SEAL</div>
+    </section>
+    <article class="letter" id="letter">
+      <span class="dried one">✿ ❧</span><span class="dried two">❧ ✾</span>
+      <div class="letter-content">
+        <div class="salutation">hi dearest of mine!</div>
+first of all, i wanna say happy monthsary!! can you believe that? we're already one month in our relationshipp yippieee!
+
+although since we're far apart, i created this for you (could've been better pero ayun nawalan ng oras and hindi magamit yung laptop for days dahil sa charger)
+
+when we became friends, i thought it would stay that way. actually medyo guarded pa ako kasi ayoko na you'll end up liking me like some of my guy friends. that's why i kept on chatting you abt it, remember? always clarifying that nothing is going on between us and like sinasabi-sabi pa natin na friends lang tayo and such.
+
+pero tignan mo ngayon lmao. what haffen HAHAHAAHHAHA JK
+
+but i wanna say that ever since i met you, things haven't felt so boring or gloomy. i've loved every day with you and hope it keeps going like this. thank you for being there for me on every bad and good day and still accepting me as who i am (even though i am not the perfect girlfriend you wanted).
+
+advance sorry na rin for the future fumbles that i'm gonna make, but i trust that you'll help me with it. 'cause i do hope our relationship would last too. so i'm so very thankful that you're my first bf and my last.
+
+i appreciate every effort and your patience to make our relationship flourish. and don't be scared na ma-bad mood, magalit, or mainis sa'kin. well although pretty much sure iiyak ako (lmao), but this is a two way relationship. if i did something wrong or anything, just let me know. i'll always be open for you (if hindi na naman ako tinotopak or smth).
+
+no matter what happens in the future, i'll be there for you always. to many more months, years, and memories with you &lt;3
+
+i love you 384,400 km x 2
+
+        <div class="signature">always yours,<br>mayne</div>
+      </div>
+      <div class="polaroid">
+        <div class="photo-cover" id="photoCover"><span>CLICK ME TO REVEAL</span><img id="yourPhoto" src="assets/lovies.png" alt="Our little photo"></div>
+        <div class="photo-caption">happy monthsary! ♡</div>
+      </div>
+    </article>
+    <div class="photo-preview" id="photoPreview" role="dialog" aria-modal="true" aria-label="Photo preview">
+      <div class="preview-inner">
+        <button class="preview-close" id="closePreview" aria-label="Close photo preview">×</button>
+        <img src="assets/lovies.png" alt="Our photo enlarged">
+      </div>
+    </div>
+  </section>
+  <footer>♡♡♡</footer>
+</main>
+<script>
+
+
+const PIN_CODE = "1711";
+let entered = "";
+let mistakes = 0;
+let player;
+let ready = false;
+let playing = false;
+
+const pinPanel = document.getElementById("pinPanel");
+const pinDisplay = document.getElementById("pinDisplay");
+const pinMessage = document.getElementById("pinMessage");
+const letterStage = document.getElementById("letterStage");
+
+function showPin(){
+  pinPanel.classList.add("show");
+  pinPanel.scrollIntoView({behavior:"smooth",block:"center"});
+}
+document.getElementById("vanity").addEventListener("click",showPin);
+document.getElementById("vanity").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showPin();}});
+function renderPin(){pinDisplay.textContent = (entered + "••••").slice(0,4).split("").join(" ");}
+document.getElementById("keypad").addEventListener("click",e=>{
+  const key=e.target.dataset.key;if(!key)return;
+  if(key==="clear"){entered=entered.slice(0,-1);renderPin();return;}
+  if(key==="enter"){checkPin();return;}
+  if(entered.length<4){entered+=key;renderPin();}
+});
+function checkPin(){
+  if(entered===PIN_CODE && PIN_CODE!=="DDMM"){
+    pinMessage.textContent="Unlocked. A little something is waiting for you ♡";
+    document.getElementById("boxLid").style.transform="rotateX(112deg)";
+    document.getElementById("vanity").style.pointerEvents="none";
+    setTimeout(()=>{letterStage.classList.add("show");letterStage.scrollIntoView({behavior:"smooth",block:"center"});},850);
+  }else{
+    mistakes++;
+    pinMessage.textContent="enter the day then month of the start of our rs";
+    entered="";
+    renderPin();
+  }
+}
+document.getElementById("openLetter").addEventListener("click",()=>{
+  if(window.confirm("Are you sure you want to open my letter? ♡")){
+    document.getElementById("letter").classList.add("show");
+    document.getElementById("letter").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
+const photoCover=document.getElementById("photoCover");
+const photoPreview=document.getElementById("photoPreview");
+photoCover.addEventListener("click",()=>{
+  if(!photoCover.classList.contains("revealed")){
+    photoCover.classList.add("revealed");
+  }else{
+    photoPreview.classList.add("show");
+    document.body.style.overflow="hidden";
+  }
+});
+function closePhotoPreview(){
+  photoPreview.classList.remove("show");
+  document.body.style.overflow="";
+}
+document.getElementById("closePreview").addEventListener("click",closePhotoPreview);
+photoPreview.addEventListener("click",e=>{if(e.target===photoPreview)closePhotoPreview();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePhotoPreview();});
+
+/* YouTube IFrame player: the volume slider works after pressing PLAY. */
+const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag);
+window.onYouTubeIframeAPIReady=function(){
+  player=new YT.Player("ytPlayer",{height:"1",width:"1",videoId:"5_A7VlJEspI",playerVars:{playsinline:1,controls:0,rel:0},events:{onReady:()=>{ready=true;player.setVolume(Number(document.getElementById("volume").value));}}});
+};
+document.getElementById("playMusic").addEventListener("click",()=>{
+  if(!ready){document.getElementById("playMusic").textContent="LOADING";return;}
+  if(!playing){player.setVolume(Number(document.getElementById("volume").value));player.playVideo();playing=true;document.getElementById("playMusic").textContent="PAUSE";document.getElementById("disc").classList.add("spinning");}
+  else{player.pauseVideo();playing=false;document.getElementById("playMusic").textContent="PLAY";document.getElementById("disc").classList.remove("spinning");}
+});
+document.getElementById("volume").addEventListener("input",e=>{if(ready)player.setVolume(Number(e.target.value));});
+</script>
+</body>
+</html>
